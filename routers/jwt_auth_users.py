@@ -5,11 +5,16 @@ from pydantic import BaseModel
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import jwt, JWTError  # pip install python-jose[cryptography]
 from passlib.context import CryptContext # pip install passlib
+import os
+import secrets
 from datetime import datetime, timedelta
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_DURATION = 1
-SECRET = "201d573bd7d1344d3a3bfce1550b69102fd11be3db6d379508b6cccc58ea230b"
+# La clave de firma se lee del entorno (JWT_SECRET). Si no está definida se genera
+# una al azar en cada arranque: los tokens dejan de valer al reiniciar, pero nunca
+# queda una clave fija publicada en el repositorio.
+SECRET = os.getenv("JWT_SECRET") or secrets.token_hex(32)
 
 router = APIRouter(prefix="/jwtauth",
                    tags=["jwtauth"],
